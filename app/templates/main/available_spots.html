@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Available Spots - Vehicle Parking App{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Available Parking Spots</h2>
+    
+    <div class="row">
+        {% for spot in available_spots %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ spot.lot.prime_location_name }}</h5>
+                    <p class="card-text">
+                        <strong>Spot ID:</strong> {{ spot.id }}<br>
+                        <strong>Address:</strong> {{ spot.lot.address }}<br>
+                        <strong>PIN Code:</strong> {{ spot.lot.pin_code }}<br>
+                        <strong>Price:</strong> ${{ "%.2f"|format(spot.lot.price) }}/hour
+                    </p>
+                    <form method="POST" action="{{ url_for('main.reserve_spot', lot_id=spot.lot.id) }}">
+                        <button type="submit" class="btn btn-primary">Reserve This Spot</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not available_spots %}
+    <div class="alert alert-info">
+        No available parking spots found.
+    </div>
+    {% endif %}
+</div>
+{% endblock %} 

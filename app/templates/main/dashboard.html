@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Vehicle Parking App{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Your Dashboard</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Current Parking</h4>
+            </div>
+            <div class="card-body">
+                {% if active_reservation %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ active_reservation.spot.lot.prime_location_name }}</h5>
+                            <p class="card-text">
+                                <strong>Spot ID:</strong> {{ active_reservation.spot.id }}<br>
+                                <strong>Parked Since:</strong> {{ active_reservation.parking_timestamp.strftime('%Y-%m-%d %H:%M') }}<br>
+                                <strong>Rate:</strong> ${{ "%.2f"|format(active_reservation.spot.lot.price) }}/hour
+                            </p>
+                            <form method="POST" action="{{ url_for('main.release_spot', reservation_id=active_reservation.id) }}">
+                                <button type="submit" class="btn btn-warning">Release Spot</button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No active parking.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Parking History</h4>
+            </div>
+            <div class="card-body">
+                {% if past_reservations %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Location</th>
+                                    <th>Parked At</th>
+                                    <th>Released At</th>
+                                    <th>Duration</th>
+                                    <th>Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reservation in past_reservations %}
+                                <tr>
+                                    <td>{{ reservation.spot.lot.prime_location_name }}</td>
+                                    <td>{{ reservation.parking_timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>{{ reservation.leaving_timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>{{ ((reservation.leaving_timestamp - reservation.parking_timestamp).total_seconds() / 3600)|round(2) }} hours</td>
+                                    <td>${{ "%.2f"|format(reservation.parking_cost) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No parking history.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Parking Statistics</h4>
+            </div>
+            <div class="card-body">
+                <canvas id="parkingStats"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('parkingStats').getContext('2d');
+    const pastReservations = {{ past_reservations_json|tojson }};
+    
+    // Process data for chart
+    const monthlyData = {};
+    pastReservations.forEach(reservation => {
+        const date = new Date(reservation.parking_timestamp);
+        const monthYear = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        monthlyData[monthYear] = (monthlyData[monthYear] || 0) + (reservation.parking_cost || 0);
+    });
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(monthlyData),
+            datasets: [{
+                label: 'Monthly Parking Expenses ($)',
+                data: Object.values(monthlyData),
+                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

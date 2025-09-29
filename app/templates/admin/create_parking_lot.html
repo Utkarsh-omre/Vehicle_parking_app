@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Create Parking Lot - Vehicle Parking App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Create New Parking Lot</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.create_parking_lot') }}">
+                    <div class="mb-3">
+                        <label for="location_name" class="form-label">Location Name</label>
+                        <input type="text" class="form-control" id="location_name" name="location_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="price" class="form-label">Price per Hour ($)</label>
+                        <input type="number" step="0.01" class="form-control" id="price" name="price" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="pin_code" class="form-label">PIN Code</label>
+                        <input type="text" class="form-control" id="pin_code" name="pin_code" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="number_of_spots" class="form-label">Number of Parking Spots</label>
+                        <input type="number" class="form-control" id="number_of_spots" name="number_of_spots" min="1" required>
+                    </div>
+                    <div class="text-end">
+                        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Create Parking Lot</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
